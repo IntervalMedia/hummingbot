@@ -116,3 +116,8 @@ coverage.xml
 # developer has checked out, which is not this repo's business — and it is how a
 # `hagent` server pointing at a `harness/` directory ended up committed here.
 .mcp.json
+
+# Local paper telemetry and operator stop switch
+smart-arbitrage.sqlite3
+smart-arbitrage.sqlite3-*
+smart-arbitrage.sqlite3.stop

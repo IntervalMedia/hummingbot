@@ -62,7 +62,7 @@ class Route:
         return self.net * self.probability
 
 
-def optimise(buy: Venue, sell: Venue, maker: str | None, config, quantize: Callable):
+def optimise(buy: Venue, sell: Venue, maker: str | None, config, quantize: Callable, eligible=None):
     """Search depth boundaries and a notional grid, subject to both balances."""
     passive_buy = maker == buy.name
     passive_sell = maker == sell.name
@@ -96,6 +96,11 @@ def optimise(buy: Venue, sell: Venue, maker: str | None, config, quantize: Calla
             continue
         cost, proceeds = walk(asks, q), walk(bids, q)
         if cost is None or proceeds is None or not config.min_quote <= cost <= budget:
+            continue
+        if cost + proceeds > config.gross_limit:
+            continue
+        if eligible and not (eligible(buy.name, q, cost, passive_buy)
+                             and eligible(sell.name, q, proceeds, passive_sell)):
             continue
         net = proceeds - cost - (cost * (buy_rate + buffer) + proceeds * sell_rate) / BPS
         minimum = config.xemm_edge_bps if maker else config.min_edge_bps
